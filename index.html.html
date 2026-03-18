@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AIBusiness Pro — Programme Affilié</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   RESET & TOKENS
+───────────────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;height:100%;}
+:root{
+  --au:#B8973A;--ag:#D4AF50;--al:#F0D070;--ad:#7A5F1A;
+  --ink:#05050C;--s1:#0C0C18;--s2:#111120;--s3:#181828;--s4:#202038;
+  --fog:rgba(245,238,210,.42);--mist:rgba(245,238,210,.18);
+  --eme:#0EC574;--rub:#F03858;--sap:#3D94F5;--ame:#8A72F5;
+  --cream:#F5EED2;
+  --r:12px;--rr:18px;
+  --nav:60px;--tick:30px;--bnav:62px;
+}
+body{background:var(--ink);color:var(--cream);font-family:'DM Sans',sans-serif;font-weight:400;overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100%;}
+@media(pointer:fine){body{cursor:none;}}
+::selection{background:rgba(184,151,58,.25);color:var(--cream);}
+button{font-family:'DM Sans',sans-serif;}
+input,select{font-family:'DM Sans',sans-serif;}
+img{display:block;}
+
+/* ─────────────────────────────────────────────
+   CURSOR
+───────────────────────────────────────────── */
+#cur{display:none;}
+#cur-r{display:none;}
+@media(pointer:fine){
+  #cur{display:block;position:fixed;width:9px;height:9px;background:var(--ag);border-radius:50%;pointer-events:none;z-index:99999;mix-blend-mode:difference;transition:transform .15s;}
+  #cur-r{display:block;position:fixed;width:28px;height:28px;border:1.5px solid rgba(184,151,58,.35);border-radius:50%;pointer-events:none;z-index:99998;}
+}
+
+/* ─────────────────────────────────────────────
+   CANVAS PARTICLES
+───────────────────────────────────────────── */
+#canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;}
+
+/* ─────────────────────────────────────────────
+   PAGES
+───────────────────────────────────────────── */
+.page{display:none;position:relative;z-index:1;}
+.page.on{display:block;}
+
+/* ─────────────────────────────────────────────
+   NAV
+───────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  height:var(--nav);display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.4rem;
+  background:rgba(5,5,12,.93);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(184,151,58,.08);
+}
+.logo{display:flex;align-items:center;gap:.55rem;cursor:pointer;text-decoration:none;}
+.logo-box{width:30px;height:30px;background:linear-gradient(135deg,var(--ad),var(--ag));border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--ink);flex-shrink:0;}
+.logo-name{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:.08em;}
+.logo-name em{color:var(--ag);font-style:normal;}
+.nav-mid{display:flex;gap:1.8rem;list-style:none;}
+.nav-mid a{font-size:.72rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--fog);cursor:pointer;transition:color .25s;}
+.nav-mid a:hover{color:var(--cream);}
+.nav-r{display:flex;gap:.6rem;align-items:center;}
+.btn-ghost{background:transparent;border:1px solid rgba(245,238,210,.14);color:var(--cream);padding:.42rem .95rem;border-radius:6px;font-size:.7rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--ag);color:var(--ag);}
+.btn-cta{background:linear-gradient(135deg,var(--al),var(--ag),var(--ad));color:var(--ink);padding:.42rem .95rem;border-radius:6px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;box-shadow:0 4px 16px rgba(184,151,58,.22);}
+.btn-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(184,151,58,.38);}
+.ham{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:5px;background:none;border:none;}
+.ham span{display:block;width:20px;height:2px;background:var(--cream);border-radius:2px;transition:all .3s;}
+@media(max-width:720px){.nav-mid{display:none;}.btn-ghost{display:none;}.ham{display:flex;}}
+
+/* ─────────────────────────────────────────────
+   MOBILE MENU
+───────────────────────────────────────────── */
+.mmenu{display:none;position:fixed;inset:0;z-index:580;background:rgba(5,5,12,.98);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;}
+.mmenu.on{display:flex;}
+.mmenu-x{position:absolute;top:1.1rem;right:1.4rem;background:none;border:none;color:var(--fog);font-size:1.7rem;cursor:pointer;line-height:1;}
+.mmenu a{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.04em;color:var(--fog);cursor:pointer;transition:color .2s;text-decoration:none;}
+.mmenu a:active{color:var(--ag);}
+
+/* ─────────────────────────────────────────────
+   TICKER
+───────────────────────────────────────────── */
+.ticker{
+  position:fixed;top:var(--nav);left:0;right:0;z-index:599;
+  height:var(--tick);background:rgba(184,151,58,.05);border-bottom:1px solid rgba(184,151,58,.08);
+  display:flex;align-items:center;overflow:hidden;
+}
+.tick-label{background:var(--ag);color:var(--ink);padding:0 .75rem;height:100%;display:flex;align-items:center;font-size:.52rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;}
+.tick-inner{display:flex;animation:tickRun 38s linear infinite;white-space:nowrap;}
+.tick-item{padding:0 2rem;font-size:.64rem;color:rgba(245,238,210,.44);display:flex;align-items:center;gap:.35rem;}
+.tick-item b{color:var(--ag);}
+.tdot{width:3px;height:3px;border-radius:50%;background:rgba(184,151,58,.3);flex-shrink:0;}
+@keyframes tickRun{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ─────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────── */
+.hero{
+  min-height:100vh;
+  padding:calc(var(--nav)+var(--tick)+2.5rem) 1.4rem 4rem;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  max-width:1200px;margin:0 auto;position:relative;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(184,151,58,.08);border:1px solid rgba(184,151,58,.18);
+  border-radius:50px;padding:.3rem .85rem;
+  font-size:.6rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ag);
+  margin-bottom:1.3rem;opacity:0;animation:riseUp .8s .1s forwards;
+}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--eme);animation:lpulse 2s infinite;flex-shrink:0;}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(14,197,116,.4);}70%{box-shadow:0 0 0 7px rgba(14,197,116,0);}100%{box-shadow:0 0 0 0 rgba(14,197,116,0);}}
+.hero-h{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4.2rem,13vw,9rem);
+  line-height:.88;letter-spacing:.01em;
+  margin-bottom:1.2rem;
+  opacity:0;animation:riseUp .9s .2s forwards;
+}
+.hero-h .out{-webkit-text-stroke:1.5px var(--ag);color:transparent;}
+.hero-h .gd{color:var(--ag);}
+.hero-p{
+  font-size:clamp(.88rem,2.2vw,1rem);font-weight:300;color:var(--fog);
+  line-height:1.75;max-width:440px;margin-bottom:1.8rem;
+  opacity:0;animation:riseUp .9s .3s forwards;
+}
+.hero-p strong{color:var(--cream);font-weight:600;}
+.hero-actions{display:flex;gap:.7rem;flex-wrap:wrap;opacity:0;animation:riseUp .9s .4s forwards;}
+.btn-big{
+  background:linear-gradient(135deg,var(--al),var(--ag),var(--ad));color:var(--ink);
+  padding:.85rem 1.7rem;border-radius:8px;font-weight:800;font-size:.88rem;
+  border:none;cursor:pointer;
+  box-shadow:0 8px 28px rgba(184,151,58,.32);transition:transform .2s,box-shadow .2s;
+  animation:goldPulse 3.5s infinite;white-space:nowrap;
+}
+.btn-big:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(184,151,58,.5);}
+@keyframes goldPulse{0%,100%{box-shadow:0 8px 28px rgba(184,151,58,.32);}50%{box-shadow:0 8px 45px rgba(184,151,58,.52);}}
+.btn-line{
+  background:transparent;border:1px solid rgba(245,238,210,.14);color:var(--cream);
+  padding:.85rem 1.7rem;border-radius:8px;font-weight:500;font-size:.88rem;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn-line:hover{border-color:var(--ag);color:var(--ag);}
+.hero-cards{
+  position:absolute;right:1.4rem;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:.85rem;
+  opacity:0;animation:fadeIn .9s .85s forwards;
+}
+.hcard{
+  background:rgba(12,12,24,.9);border:1px solid rgba(184,151,58,.13);
+  border-radius:13px;padding:1rem 1.2rem;backdrop-filter:blur(20px);
+  min-width:195px;position:relative;overflow:hidden;
+  animation:floatUp 4.5s ease-in-out infinite;
+}
+.hcard::after{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--ag),transparent);}
+.hcard:nth-child(2){margin-left:1.1rem;animation-delay:1.5s;}
+.hcard:nth-child(3){margin-left:.6rem;animation-delay:3s;}
+@keyframes floatUp{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.hc-l{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);margin-bottom:.35rem;}
+.hc-v{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;line-height:1;letter-spacing:.04em;}
+.hc-v.gd{color:var(--ag);}
+.hc-v.em{color:var(--eme);}
+.stats{display:flex;gap:2rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.8rem;border-top:1px solid rgba(245,238,210,.06);opacity:0;animation:riseUp .9s .5s forwards;}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--ag);line-height:1;}
+.stat-l{font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-top:.22rem;}
+@media(max-width:720px){.hero-cards{display:none;}.hero-actions{width:100%;}.btn-big,.btn-line{flex:1;text-align:center;padding:.8rem 1rem;}.stats{gap:1.4rem;}}
+
+/* ─────────────────────────────────────────────
+   SECTIONS
+───────────────────────────────────────────── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(184,151,58,.25),transparent);}
+.sec{padding:5rem 0;position:relative;z-index:1;}
+.sec.alt{background:var(--s1);}
+.w{max-width:1150px;margin:0 auto;padding:0 1.4rem;}
+.stag{display:inline-flex;align-items:center;gap:.5rem;font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ag);margin-bottom:.6rem;}
+.stag::before{content:'';width:14px;height:1px;background:var(--ag);}
+.sh{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4.5vw,3.5rem);letter-spacing:.02em;line-height:1;margin-bottom:.8rem;}
+.rev{opacity:0;transform:translateY(28px);transition:opacity .65s,transform .65s;}
+.rev.in{opacity:1;transform:translateY(0);}
+.rev.d1{transition-delay:.06s;}.rev.d2{transition-delay:.12s;}.rev.d3{transition-delay:.18s;}
+
+/* ─────────────────────────────────────────────
+   COMMISSIONS
+───────────────────────────────────────────── */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.2rem;}
+.tc{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:var(--rr);padding:1.6rem;position:relative;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s;}
+.tc:hover{transform:translateY(-6px);border-color:rgba(184,151,58,.25);box-shadow:0 20px 50px rgba(0,0,0,.4);}
+.tc.hot{border-color:rgba(184,151,58,.25);background:linear-gradient(150deg,rgba(184,151,58,.07),var(--s2));}
+.tc-glow{position:absolute;top:-25px;right:-25px;width:90px;height:90px;background:radial-gradient(circle,rgba(184,151,58,.1),transparent);pointer-events:none;}
+.tc-shine{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ag),transparent);opacity:0;transition:opacity .3s;}
+.tc:hover .tc-shine,.tc.hot .tc-shine{opacity:1;}
+.hot-badge{position:absolute;top:.85rem;right:.85rem;background:linear-gradient(135deg,var(--ag),var(--ad));color:var(--ink);padding:.15rem .6rem;border-radius:50px;font-size:.56rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.tc-tag{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ag);margin-bottom:.8rem;}
+.tc-pct{font-family:'Bebas Neue',sans-serif;font-size:4.8rem;line-height:1;}
+.tc-pct sup{font-size:1.7rem;color:var(--ag);vertical-align:top;padding-top:.7rem;}
+.tc-earn{font-size:1rem;font-weight:700;color:var(--ag);margin-bottom:.2rem;}
+.tc-sub{font-size:.68rem;color:var(--fog);margin-bottom:1.1rem;}
+.tc-bar{height:3px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:1.1rem;}
+.tc-bar-f{height:100%;background:linear-gradient(90deg,var(--ad),var(--al));border-radius:3px;width:0;transition:width 1.3s ease;}
+.tc-note{font-size:.7rem;color:var(--fog);padding-top:.95rem;border-top:1px solid rgba(255,255,255,.05);}
+@media(max-width:720px){.tiers{grid-template-columns:1fr;}}
+
+/* CALC */
+.calc{background:var(--s1);border:1px solid rgba(184,151,58,.12);border-radius:var(--rr);padding:1.8rem;margin-top:2.2rem;}
+.calc-grid{display:grid;grid-template-columns:1fr 40px 1fr;gap:1.3rem;align-items:center;}
+.clbl{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:.45rem;display:block;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:rgba(255,255,255,.07);border-radius:4px;outline:none;cursor:pointer;background-image:linear-gradient(var(--ag),var(--ag));background-repeat:no-repeat;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ag);cursor:pointer;box-shadow:0 0 0 3px rgba(184,151,58,.22);}
+.cbig{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.05em;margin-top:.35rem;}
+.cres{background:linear-gradient(135deg,rgba(184,151,58,.1),rgba(184,151,58,.03));border:1px solid rgba(184,151,58,.18);border-radius:11px;padding:1.2rem;text-align:center;}
+.cres-l{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);margin-bottom:.35rem;}
+.cres-v{font-family:'Bebas Neue',sans-serif;font-size:2.3rem;letter-spacing:.05em;color:var(--ag);}
+.cres-t{font-size:.68rem;color:var(--fog);margin-top:.22rem;}
+@media(max-width:580px){.calc-grid{grid-template-columns:1fr;}.carrow{display:none;}}
+
+/* PRODUIT */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.8rem;margin-top:2.2rem;align-items:center;}
+.prod-card{background:var(--s2);border:1px solid rgba(184,151,58,.12);border-radius:var(--rr);padding:1.6rem;position:relative;overflow:hidden;}
+.prod-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(184,151,58,.09),transparent);pointer-events:none;}
+.prod-head{display:flex;align-items:center;gap:.85rem;margin-bottom:1.3rem;}
+.prod-icon{width:45px;height:45px;background:linear-gradient(135deg,var(--ad),var(--ag));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.prod-t{font-weight:700;font-size:.9rem;line-height:1.3;}
+.prod-s{font-size:.7rem;color:var(--fog);}
+.price-box{background:rgba(184,151,58,.05);border:1px solid rgba(184,151,58,.1);border-radius:9px;padding:1rem;margin-bottom:1.2rem;position:relative;}
+.pbadge{position:absolute;top:-9px;right:.85rem;background:linear-gradient(135deg,#F03858,#FF6830);color:#fff;padding:.12rem .55rem;border-radius:50px;font-size:.56rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;animation:pblink 2.5s infinite;}
+@keyframes pblink{0%,100%{box-shadow:0 0 0 0 rgba(240,56,88,.4);}50%{box-shadow:0 0 0 5px rgba(240,56,88,0);}}
+.price-row{display:flex;align-items:flex-end;gap:.6rem;margin-bottom:.25rem;}
+.price-main{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--ag);line-height:1;}
+.price-old{font-size:.85rem;color:var(--fog);text-decoration:line-through;padding-bottom:.15rem;}
+.price-save{font-size:.67rem;color:var(--eme);}
+.mods{display:flex;flex-direction:column;gap:.35rem;}
+.mod{display:flex;align-items:center;gap:.55rem;font-size:.77rem;color:rgba(245,238,210,.7);padding:.5rem .7rem;background:rgba(255,255,255,.02);border-radius:6px;transition:background .2s,transform .2s;}
+.mod:hover{background:rgba(184,151,58,.06);transform:translateX(3px);}
+.mn{font-family:'Bebas Neue',sans-serif;font-size:.77rem;color:var(--ag);min-width:20px;}
+.mchk{margin-left:auto;color:var(--eme);font-size:.67rem;}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.6rem;}
+.perk{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:.9rem;transition:border-color .2s,transform .2s;}
+.perk:hover{border-color:rgba(184,151,58,.18);transform:translateY(-2px);}
+.perk-i{font-size:1.1rem;margin-bottom:.35rem;}
+.perk-n{font-size:.7rem;font-weight:700;margin-bottom:.18rem;}
+.perk-v{font-size:.67rem;color:var(--fog);line-height:1.4;}
+@media(max-width:720px){.prod-grid{grid-template-columns:1fr;gap:1.8rem;}}
+
+/* CTA */
+.cta-sec{padding:6rem 0;text-align:center;background:radial-gradient(ellipse 65% 55% at 50% 50%,rgba(184,151,58,.07),transparent);}
+
+/* FOOTER */
+footer{background:var(--s1);border-top:1px solid rgba(255,255,255,.04);padding:1.6rem 1.4rem;}
+.foot-in{max-width:1150px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;}
+.foot-c{font-size:.67rem;color:rgba(245,238,210,.18);}
+
+/* ─────────────────────────────────────────────
+   AUTH MODAL
+───────────────────────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:9000;display:none;align-items:flex-end;justify-content:center;}
+.overlay.on{display:flex;}
+@media(min-width:600px){.overlay{align-items:center;padding:1.5rem;}}
+.modal{
+  background:var(--s2);border:1px solid rgba(184,151,58,.16);
+  border-radius:var(--rr) var(--rr) 0 0;
+  width:100%;max-width:460px;max-height:94vh;overflow-y:auto;
+  position:relative;animation:slideSheet .32s cubic-bezier(.4,0,.2,1);
+}
+@media(min-width:600px){.modal{border-radius:var(--rr);animation:popUp .3s cubic-bezier(.175,.885,.32,1.275);}}
+@keyframes slideSheet{from{transform:translateY(100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes popUp{from{transform:scale(.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-pill{width:36px;height:3.5px;background:rgba(255,255,255,.12);border-radius:4px;margin:.85rem auto .3rem;}
+@media(min-width:600px){.modal-pill{display:none;}}
+.modal-x{position:absolute;top:.9rem;right:1rem;background:none;border:none;color:var(--fog);font-size:1.3rem;cursor:pointer;line-height:1;padding:.2rem;}
+.modal-top{padding:1.1rem 1.4rem 0;}
+.modal-ttl{font-weight:800;font-size:1.05rem;margin-bottom:.18rem;}
+.modal-sub{font-size:.72rem;color:var(--fog);}
+.tabs{display:flex;background:var(--s3);border-radius:9px;padding:3px;margin:1rem 1.4rem;}
+.tab{flex:1;padding:.45rem;text-align:center;border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--fog);}
+.tab.on{background:var(--s2);color:var(--cream);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.modal-body{padding:0 1.4rem 1.4rem;}
+.fg{margin-bottom:.8rem;}
+.fg label{display:block;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:.38rem;}
+.fg input,.fg select{width:100%;background:var(--s3);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:.7rem .85rem;color:var(--cream);font-size:.86rem;outline:none;transition:border-color .3s,box-shadow .3s;-webkit-appearance:none;appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--ag);box-shadow:0 0 0 3px rgba(184,151,58,.1);}
+.fg input::placeholder{color:rgba(245,238,210,.18);}
+.fg-2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.form-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--al),var(--ag),var(--ad));color:var(--ink);border:none;border-radius:9px;font-weight:800;font-size:.9rem;cursor:pointer;margin-top:.45rem;transition:transform .2s,box-shadow .2s;box-shadow:0 5px 20px rgba(184,151,58,.22);}
+.form-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(184,151,58,.38);}
+.form-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.ferr{color:var(--rub);font-size:.7rem;margin-top:.3rem;display:none;}
+.ferr.on{display:block;}
+.ftrust{display:flex;justify-content:center;gap:1.2rem;margin-top:.7rem;flex-wrap:wrap;}
+.ftrust span{font-size:.62rem;color:rgba(245,238,210,.25);display:flex;align-items:center;gap:.3rem;}
+
+/* ─────────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────────── */
+.dash-wrap{display:flex;min-height:100vh;}
+/* sidebar */
+.sb{width:210px;flex-shrink:0;background:var(--s1);border-right:1px solid rgba(255,255,255,.04);position:fixed;left:0;top:0;bottom:0;z-index:200;display:flex;flex-direction:column;}
+.sb-logo{padding:1rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.04);}
+.sb-user{padding:.9rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.04);}
+.sb-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:var(--ink);margin-bottom:.5rem;flex-shrink:0;}
+.sb-nm{font-weight:700;font-size:.82rem;margin-bottom:.18rem;}
+.sb-badge{font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:50px;display:inline-block;}
+.bs{background:rgba(255,255,255,.05);color:var(--fog);}
+.bp{background:rgba(61,148,245,.1);color:var(--sap);border:1px solid rgba(61,148,245,.18);}
+.be{background:rgba(184,151,58,.1);color:var(--ag);border:1px solid rgba(184,151,58,.18);}
+.sb-nav{flex:1;padding:.6rem 0;}
+.si{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.1rem;font-size:.77rem;font-weight:500;color:var(--fog);cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
+.si:hover{color:var(--cream);background:rgba(255,255,255,.025);}
+.si.on{color:var(--cream);background:rgba(184,151,58,.05);border-left-color:var(--ag);}
+.si-ic{font-size:.9rem;width:17px;text-align:center;}
+.sb-foot{padding:.9rem 1.1rem;border-top:1px solid rgba(255,255,255,.04);}
+.sb-out{width:100%;background:rgba(240,56,88,.06);border:1px solid rgba(240,56,88,.16);color:var(--rub);padding:.5rem;border-radius:7px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.sb-out:hover{background:rgba(240,56,88,.12);}
+/* main */
+.dash-main{margin-left:210px;flex:1;min-height:100vh;background:var(--ink);}
+.dtop{height:var(--nav);background:rgba(5,5,12,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem;position:sticky;top:0;z-index:100;}
+.dtop-t{font-weight:700;font-size:.9rem;}
+.dtop-r{display:flex;align-items:center;gap:.7rem;}
+.live-pill{display:flex;align-items:center;gap:.38rem;background:rgba(14,197,116,.07);border:1px solid rgba(14,197,116,.18);border-radius:50px;padding:.22rem .65rem;font-size:.6rem;font-weight:700;color:var(--eme);letter-spacing:.06em;}
+.nbell{width:30px;height:30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.82rem;position:relative;}
+.ndot{position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--rub);border-radius:50%;border:1.5px solid var(--ink);}
+.dc{padding:1.4rem;}
+/* bottom nav */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;height:var(--bnav);background:rgba(12,12,24,.97);border-top:1px solid rgba(255,255,255,.06);backdrop-filter:blur(20px);}
+.bnav-in{display:flex;height:100%;}
+.bi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:all .2s;border-top:2px solid transparent;}
+.bi.on{border-top-color:var(--ag);}
+.bi-ic{font-size:1.1rem;line-height:1;}
+.bi-l{font-size:.52rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--fog);transition:color .2s;}
+.bi.on .bi-l{color:var(--ag);}
+@media(max-width:720px){
+  .sb{display:none;}
+  .dash-main{margin-left:0;padding-bottom:calc(var(--bnav)+.5rem);}
+  .bnav{display:block;}
+  .dtop{padding:0 1rem;}
+}
+
+/* VIEWS */
+.view{display:none;}
+.view.on{display:block;}
+
+/* KPIS */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin-bottom:1.4rem;}
+.kpi{background:var(--s1);border:1px solid rgba(255,255,255,.04);border-radius:11px;padding:1.1rem;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.kpi:hover{border-color:rgba(184,151,58,.15);transform:translateY(-2px);}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:0 0 11px 11px;}
+.kg::after{background:var(--ag);}.kem::after{background:var(--eme);}.kbl::after{background:var(--sap);}.kam::after{background:var(--ame);}
+.kpi-l{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);margin-bottom:.35rem;}
+.kpi-v{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.04em;line-height:1;}
+.kpi-v.gd{color:var(--ag);}.kpi-v.em{color:var(--eme);}.kpi-v.bl{color:var(--sap);}.kpi-v.am{color:var(--ame);}
+.kpi-c{font-size:.65rem;margin-top:.28rem;}
+.kpi-c.up{color:var(--eme);}.kpi-c.dn{color:var(--rub);}.kpi-c.n{color:var(--fog);}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr);gap:.65rem;}.kpi-v{font-size:1.45rem;}}
+
+/* PANELS */
+.panel{background:var(--s1);border:1px solid rgba(255,255,255,.04);border-radius:11px;overflow:hidden;margin-bottom:1.1rem;}
+.ph{padding:.9rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between;}
+.ph h3{font-weight:700;font-size:.82rem;}
+.pb{padding:1.1rem;}
+.pb0{padding:0;}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:1.1rem;margin-bottom:1.1rem;}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+@media(max-width:860px){.g2{grid-template-columns:1fr;}.g22{grid-template-columns:1fr;}}
+
+/* LINK BOX */
+.lnkbox{background:var(--s2);border:1px solid rgba(184,151,58,.12);border-radius:8px;padding:.8rem .9rem;display:flex;align-items:center;gap:.65rem;margin-bottom:1.1rem;}
+.lnkurl{flex:1;font-size:.72rem;color:var(--ag);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lnkcopy{background:rgba(184,151,58,.08);border:1px solid rgba(184,151,58,.18);color:var(--ag);padding:.3rem .75rem;border-radius:6px;font-size:.65rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.lnkcopy:hover{background:rgba(184,151,58,.18);}
+.lnkcopy.done{background:rgba(14,197,116,.08);border-color:rgba(14,197,116,.18);color:var(--eme);}
+
+/* CHARTS */
+.bchart{display:flex;align-items:flex-end;gap:.35rem;height:74px;}
+.bc-c{flex:1;display:flex;flex-direction:column;align-items:center;gap:.28rem;}
+.bc-b{width:100%;border-radius:3px 3px 0 0;background:linear-gradient(to top,var(--ad),var(--al));opacity:.7;transition:height 1s ease,opacity .2s;}
+.bc-b:hover{opacity:1;}
+.bc-l{font-size:.52rem;color:var(--fog);}
+
+/* RING */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:.7rem 0;}
+.ring-svg{transform:rotate(-90deg);}
+.rtrack{fill:none;stroke:rgba(255,255,255,.05);stroke-width:7;}
+.rfill{fill:none;stroke:url(#rg);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.3s ease;}
+
+/* LEADERBOARD */
+.lbwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.lbt{width:100%;border-collapse:collapse;min-width:360px;}
+.lbt th{font-size:.57rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);padding:.6rem .9rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);}
+.lbt th.r{text-align:right;}
+.lbt td{padding:.8rem .9rem;border-bottom:1px solid rgba(255,255,255,.035);font-size:.78rem;vertical-align:middle;}
+.lbt tr:last-child td{border-bottom:none;}
+.lbt tr.me{background:rgba(184,151,58,.04);}
+.lbt tr:hover td{background:rgba(255,255,255,.015);}
+.rnk{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;width:34px;}
+.rg2{color:#FFD700;}.rs{color:#C0C0C0;}.rb{color:#CD7F32;}
+.ucell{display:flex;align-items:center;gap:.65rem;}
+.uav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:var(--ink);flex-shrink:0;}
+.unm{font-weight:600;font-size:.78rem;}
+.uloc{font-size:.63rem;color:var(--fog);}
+.ecell{font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.05em;color:var(--ag);text-align:right;}
+.scell{text-align:right;font-weight:700;}
+.tp{font-size:.54rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.14rem .45rem;border-radius:50px;}
+.tpe{background:rgba(184,151,58,.1);color:var(--ag);border:1px solid rgba(184,151,58,.18);}
+.tpp{background:rgba(61,148,245,.09);color:var(--sap);border:1px solid rgba(61,148,245,.16);}
+.tps{background:rgba(255,255,255,.04);color:var(--fog);border:1px solid rgba(255,255,255,.07);}
+.me-me{background:rgba(184,151,58,.09);color:var(--ag);font-size:.54rem;font-weight:700;padding:.06rem .38rem;border-radius:4px;margin-left:.3rem;}
+
+/* ACTIVITY */
+.actlist{display:flex;flex-direction:column;gap:.5rem;}
+.arow{display:flex;align-items:center;gap:.75rem;padding:.8rem;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.035);border-radius:9px;transition:border-color .2s;}
+.arow:hover{border-color:rgba(184,151,58,.12);}
+.aic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.aic.s{background:rgba(14,197,116,.09);}.aic.c{background:rgba(61,148,245,.09);}
+.atxt{flex:1;}
+.att{font-size:.77rem;font-weight:600;margin-bottom:.1rem;}
+.atm{font-size:.64rem;color:var(--fog);}
+.aam{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--ag);white-space:nowrap;}
+
+/* HISTORY */
+.htable{width:100%;border-collapse:collapse;min-width:360px;}
+.htable th{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);padding:.6rem .9rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);}
+.htable td{padding:.75rem .9rem;border-bottom:1px solid rgba(255,255,255,.035);font-size:.77rem;vertical-align:middle;}
+.htable tr:last-child td{border-bottom:none;}
+.spaid{display:inline-flex;align-items:center;gap:.22rem;background:rgba(14,197,116,.09);color:var(--eme);border:1px solid rgba(14,197,116,.18);padding:.16rem .55rem;border-radius:50px;font-size:.6rem;font-weight:700;}
+.spend{display:inline-flex;align-items:center;gap:.22rem;background:rgba(255,189,0,.09);color:#FFD700;border:1px solid rgba(255,189,0,.18);padding:.16rem .55rem;border-radius:50px;font-size:.6rem;font-weight:700;}
+
+/* PROFILE */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.pav-big{width:65px;height:65px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:.85rem;}
+.pnm{font-size:1.15rem;font-weight:800;margin-bottom:.22rem;}
+.pem{font-size:.75rem;color:var(--fog);margin-bottom:.85rem;}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.78rem;}
+.irow:last-child{border-bottom:none;}
+.il{color:var(--fog);}
+.iv{font-weight:600;text-align:right;}
+@media(max-width:720px){.pgrid{grid-template-columns:1fr;}}
+
+/* LINK PAGE */
+.ls3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.1rem;}
+.lsc{background:rgba(184,151,58,.05);border:1px solid rgba(184,151,58,.1);border-radius:9px;padding:.9rem;text-align:center;}
+.lsc-l{font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:.3rem;}
+.lsc-v{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;}
+.kit3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.1rem;}
+.kitem{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:1rem;text-align:center;cursor:pointer;transition:border-color .2s,transform .2s;}
+.kitem:hover{border-color:rgba(184,151,58,.2);transform:translateY(-2px);}
+.kic{font-size:1.5rem;margin-bottom:.45rem;}
+.knm{font-weight:700;font-size:.75rem;margin-bottom:.18rem;}
+.ksb{font-size:.65rem;color:var(--fog);}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:2.2rem 1rem;color:var(--fog);}
+.empty .ei{font-size:2rem;margin-bottom:.65rem;opacity:.38;}
+.empty p{font-size:.78rem;line-height:1.6;}
+
+/* TOAST */
+.toasts{position:fixed;bottom:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.45rem;pointer-events:none;}
+@media(max-width:720px){.toasts{bottom:calc(var(--bnav)+.7rem);right:.7rem;left:.7rem;}}
+.toast{background:rgba(12,12,24,.97);border:1px solid rgba(184,151,58,.16);border-radius:11px;padding:.8rem 1rem;pointer-events:all;transform:translateX(120%);transition:transform .38s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 7px 26px rgba(0,0,0,.4);}
+@media(max-width:720px){.toast{transform:translateY(80px);}}
+.toast.on{transform:translateX(0);}
+@media(max-width:720px){.toast.on{transform:translateY(0);}}
+.tt{font-weight:700;font-size:.77rem;margin-bottom:.12rem;}
+.tb{color:var(--fog);font-size:.68rem;}
+
+/* ANIMATIONS */
+@keyframes riseUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-r"></div>
+<canvas id="canvas"></canvas>
+<div class="toasts" id="toasts"></div>
+
+<!-- MOBILE MENU -->
+<div class="mmenu" id="mmenu">
+  <button class="mmenu-x" onclick="closeMM()">✕</button>
+  <a onclick="goSec('#commissions')">Commissions</a>
+  <a onclick="goSec('#produit')">Formation</a>
+  <a onclick="goSec('#rejoindre')">Rejoindre</a>
+  <button class="btn-ghost" style="font-size:.85rem;padding:.65rem 1.8rem;margin-top:.3rem;" onclick="openM('login');closeMM()">Connexion</button>
+  <button class="btn-cta" style="font-size:.85rem;padding:.65rem 1.8rem;" onclick="openM('reg');closeMM()">S'inscrire</button>
+</div>
+
+<!-- ═══ LANDING ═══ -->
+<div id="pg-land" class="page on">
+  <nav class="nav">
+    <div class="logo" onclick="goLand()"><div class="logo-box">AI</div><div class="logo-name">Business<em>Pro</em></div></div>
+    <ul class="nav-mid">
+      <li><a onclick="goSec('#commissions')">Commissions</a></li>
+      <li><a onclick="goSec('#produit')">Formation</a></li>
+      <li><a onclick="goSec('#rejoindre')">Rejoindre</a></li>
+    </ul>
+    <div class="nav-r">
+      <button class="btn-ghost" onclick="openM('login')">Connexion</button>
+      <button class="btn-cta" onclick="openM('reg')">S'inscrire</button>
+      <button class="ham" onclick="openMM()"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="ticker">
+    <div class="tick-label">🔴 Live</div>
+    <div style="flex:1;overflow:hidden;">
+      <div class="tick-inner" id="ticker">
+        <span class="tick-item"><span class="tdot"></span>Kofi D. vient de gagner <b>18 000 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Nouvelle vente — Dakar <b>+13 500 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Conversion du jour <b>38%</b></span>
+        <span class="tick-item"><span class="tdot"></span>Aminata M. — Niveau Elite 🏆</span>
+        <span class="tick-item"><span class="tdot"></span>Paiements du mois <b>3 800 000 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Ibrahim B. — 3 ventes aujourd'hui</span>
+        <span class="tick-item"><span class="tdot"></span>Kofi D. vient de gagner <b>18 000 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Nouvelle vente — Dakar <b>+13 500 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Conversion du jour <b>38%</b></span>
+        <span class="tick-item"><span class="tdot"></span>Aminata M. — Niveau Elite 🏆</span>
+        <span class="tick-item"><span class="tdot"></span>Paiements du mois <b>3 800 000 FR</b></span>
+        <span class="tick-item"><span class="tdot"></span>Ibrahim B. — 3 ventes aujourd'hui</span>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="hero">
+      <div class="hero-pill"><span class="ldot"></span>500+ Affiliés Actifs · Programme Premium</div>
+      <h1 class="hero-h">
+        <span style="display:block;">GAGNEZ</span>
+        <span class="out">JUSQU'À</span>
+        <span class="gd">18 000 FR</span>
+      </h1>
+      <p class="hero-p">Par vente. En promouvant la <strong>formation IA & Business</strong> n°1 en Afrique de l'Ouest. Commission jusqu'à <strong>40%</strong>. Paiement en 48h garanti.</p>
+      <div class="hero-actions">
+        <button class="btn-big" onclick="openM('reg')">Créer mon compte — Gratuit →</button>
+        <button class="btn-line" onclick="goSec('#commissions')">Voir les commissions</button>
+      </div>
+      <div class="stats">
+        <div><div class="stat-n">40%</div><div class="stat-l">Commission max</div></div>
+        <div><div class="stat-n">18K FR</div><div class="stat-l">Par vente max</div></div>
+        <div><div class="stat-n">48h</div><div class="stat-l">Délai paiement</div></div>
+        <div><div class="stat-n">500+</div><div class="stat-l">Affiliés actifs</div></div>
+      </div>
+      <div class="hero-cards">
+        <div class="hcard"><div class="hc-l">Gains communauté / mois</div><div class="hc-v gd">3 800 000 FR</div></div>
+        <div class="hcard"><div class="hc-l">Taux de conversion</div><div class="hc-v em">38%</div></div>
+        <div class="hcard"><div class="hc-l">Record mensuel affilié</div><div class="hc-v gd" style="font-size:1.4rem;">180 000 FR</div></div>
+      </div>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <!-- COMMISSIONS -->
+  <section class="sec" id="commissions">
+    <div class="w">
+      <div class="stag rev">Rémunération</div>
+      <h2 class="sh rev">COMMISSIONS <span style="color:var(--ag)">IMBATTABLES</span></h2>
+      <p class="rev" style="color:var(--fog);max-width:460px;line-height:1.75;font-size:.86rem;">Votre palier monte automatiquement avec vos ventes. Sans plafond, sans condition cachée.</p>
+      <div class="tiers">
+        <div class="tc rev d1"><div class="tc-glow"></div><div class="tc-shine"></div>
+          <div class="tc-tag">◆ Starter</div>
+          <div class="tc-pct"><sup>%</sup>20</div>
+          <div class="tc-earn">= 9 000 FR / vente</div><div class="tc-sub">0 à 4 ventes par mois</div>
+          <div class="tc-bar"><div class="tc-bar-f" data-w="20"></div></div>
+          <div class="tc-note">Taux de départ supérieur à la majorité du marché.</div>
+        </div>
+        <div class="tc hot rev d2"><div class="tc-glow"></div><div class="tc-shine"></div>
+          <div class="hot-badge">⭐ Populaire</div>
+          <div class="tc-tag">⭐ Pro</div>
+          <div class="tc-pct"><sup>%</sup>30</div>
+          <div class="tc-earn">= 13 500 FR / vente</div><div class="tc-sub">5 à 14 ventes par mois</div>
+          <div class="tc-bar"><div class="tc-bar-f" data-w="30"></div></div>
+          <div class="tc-note">Idéal pour créateurs de contenu et influenceurs.</div>
+        </div>
+        <div class="tc rev d3"><div class="tc-glow"></div><div class="tc-shine"></div>
+          <div class="tc-tag">🏆 Elite</div>
+          <div class="tc-pct"><sup>%</sup>40</div>
+          <div class="tc-earn">= 18 000 FR / vente</div><div class="tc-sub">15+ ventes par mois</div>
+          <div class="tc-bar"><div class="tc-bar-f" data-w="40"></div></div>
+          <div class="tc-note">Manager dédié + accès aux offres exclusives.</div>
+        </div>
+      </div>
+      <div class="calc rev">
+        <div style="margin-bottom:1.1rem;"><div style="font-weight:700;font-size:.85rem;margin-bottom:.18rem;">🧮 Calculateur de revenus</div><div style="font-size:.72rem;color:var(--fog);">Glissez pour estimer vos gains mensuels</div></div>
+        <div class="calc-grid">
+          <div>
+            <label class="clbl">Ventes / mois : <span id="cv">5</span></label>
+            <input type="range" id="cslider" min="1" max="30" value="5" oninput="doCalc()">
+            <div class="cbig" id="cn">5 ventes</div>
+          </div>
+          <div class="carrow" style="text-align:center;color:rgba(245,238,210,.1);font-size:1.6rem;">→</div>
+          <div class="cres">
+            <div class="cres-l">Revenus estimés / mois</div>
+            <div class="cres-v" id="cr">67 500 FR</div>
+            <div class="cres-t" id="ct">Niveau Pro — 30%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <!-- PRODUIT -->
+  <section class="sec alt" id="produit">
+    <div class="w">
+      <div class="stag rev">La Formation</div>
+      <h2 class="sh rev">UNE FORMATION QUI SE VEND <span style="color:var(--ag)">TOUTE SEULE</span></h2>
+      <div class="prod-grid">
+        <div class="prod-card rev d1">
+          <div class="prod-head">
+            <div class="prod-icon">🤖</div>
+            <div><div class="prod-t">IA & Business en Ligne — Formation Complète</div><div class="prod-s">Accès immédiat · À vie · Mis à jour</div></div>
+          </div>
+          <div class="price-box">
+            <div class="pbadge">PROMO −90%</div>
+            <div class="price-row"><div class="price-main">45 000 FR</div><div class="price-old">450 000 FR</div></div>
+            <div class="price-save">✦ Vous économisez 405 000 FR</div>
+          </div>
+          <div class="mods">
+            <div class="mod"><span class="mn">01</span>Fondamentaux IA — ChatGPT, Claude, Midjourney<span class="mchk">✓</span></div>
+            <div class="mod"><span class="mn">02</span>Contenu & Personal Branding IA<span class="mchk">✓</span></div>
+            <div class="mod"><span class="mn">03</span>E-commerce & Dropshipping IA<span class="mchk">✓</span></div>
+            <div class="mod"><span class="mn">04</span>Freelancing & Agence de services IA<span class="mchk">✓</span></div>
+            <div class="mod"><span class="mn">05</span>Automatisation & Revenus passifs<span class="mchk">✓</span></div>
+            <div class="mod"><span class="mn">06</span>Scaling avancé — 7 chiffres en Afrique<span class="mchk">✓</span></div>
+          </div>
+        </div>
+        <div class="rev d2">
+          <p style="color:var(--fog);line-height:1.78;font-size:.88rem;margin-bottom:1.6rem;">Le marché de l'IA explose partout en Afrique. Notre formation répond à une demande massive. Le prix promo crée une urgence naturelle avec moins de 2% de remboursements.</p>
+          <div class="perks">
+            <div class="perk"><div class="perk-i">📊</div><div class="perk-n">Conversion</div><div class="perk-v" style="color:var(--ag);font-weight:700;font-size:.95rem;">34–38%</div></div>
+            <div class="perk"><div class="perk-i">⭐</div><div class="perk-n">Note clients</div><div class="perk-v" style="color:var(--ag);font-weight:700;font-size:.95rem;">4.9 / 5</div></div>
+            <div class="perk"><div class="perk-i">🔒</div><div class="perk-n">Garantie</div><div class="perk-v">30 jours satisfait ou remboursé</div></div>
+            <div class="perk"><div class="perk-i">💳</div><div class="perk-n">Paiements</div><div class="perk-v">Orange · Wave · MTN · Moov</div></div>
+          </div>
+          <button class="btn-big" onclick="openM('reg')">Promouvoir cette formation →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section class="cta-sec" id="rejoindre">
+    <div class="w">
+      <div class="stag rev" style="justify-content:center;">Rejoindre</div>
+      <h2 class="sh rev" style="font-size:clamp(2.4rem,6.5vw,4.8rem);text-align:center;">LANCEZ-VOUS<br><span style="color:var(--ag)">MAINTENANT</span></h2>
+      <p class="rev" style="color:var(--fog);max-width:380px;margin:.7rem auto 1.9rem;line-height:1.75;font-size:.86rem;text-align:center;">Inscription gratuite. Dashboard prêt en 2 minutes. Votre lien de tracking immédiat.</p>
+      <div style="text-align:center;" class="rev">
+        <button class="btn-big" onclick="openM('reg')" style="font-size:.95rem;padding:.95rem 2.4rem;">Créer mon compte affilié — Gratuit →</button>
+        <p style="margin-top:1rem;font-size:.65rem;color:rgba(245,238,210,.16);">Sans carte bancaire · Mobile Money · Commission jusqu'à 40%</p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="foot-in">
+      <div class="logo"><div class="logo-box">AI</div><div class="logo-name">Business<em>Pro</em></div></div>
+      <div class="foot-c">© 2025 AIBusinessPro · Tous droits réservés</div>
+    </div>
+  </footer>
+</div><!-- /landing -->
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="pg-dash" class="page">
+  <div class="dash-wrap">
+    <div class="sb">
+      <div class="sb-logo"><div class="logo" onclick="goLand()" style="cursor:pointer;"><div class="logo-box">AI</div><div class="logo-name">Business<em>Pro</em></div></div></div>
+      <div class="sb-user">
+        <div class="sb-av" id="sb-av"></div>
+        <div class="sb-nm" id="sb-nm"></div>
+        <span class="sb-badge" id="sb-badge"></span>
+      </div>
+      <div class="sb-nav">
+        <div class="si on" id="nav-ov"   onclick="sv('ov')"><span class="si-ic">📊</span><span>Vue d'ensemble</span></div>
+        <div class="si"    id="nav-vt"   onclick="sv('vt')"><span class="si-ic">💰</span><span>Mes ventes</span></div>
+        <div class="si"    id="nav-lb"   onclick="sv('lb')"><span class="si-ic">🏆</span><span>Classement</span></div>
+        <div class="si"    id="nav-lnk"  onclick="sv('lnk')"><span class="si-ic">🔗</span><span>Mon lien</span></div>
+        <div class="si"    id="nav-prof" onclick="sv('prof')"><span class="si-ic">👤</span><span>Profil</span></div>
+      </div>
+      <div class="sb-foot"><button class="sb-out" onclick="doLogout()">⬡ Déconnexion</button></div>
+    </div>
+
+    <div class="dash-main">
+      <div class="dtop">
+        <div class="dtop-t" id="dtop-t">Vue d'ensemble</div>
+        <div class="dtop-r">
+          <div class="live-pill"><span class="ldot"></span>LIVE</div>
+          <div class="nbell" onclick="markN()">🔔<div class="ndot" id="ndot"></div></div>
+        </div>
+      </div>
+
+      <div class="dc">
+
+        <!-- OVERVIEW -->
+        <div class="view on" id="view-ov">
+          <div class="kpis">
+            <div class="kpi kg"><div class="kpi-l">Gains totaux</div><div class="kpi-v gd" id="kv-g">— FR</div><div class="kpi-c" id="kc-g"></div></div>
+            <div class="kpi kem"><div class="kpi-l">Ventes</div><div class="kpi-v em" id="kv-s">—</div><div class="kpi-c" id="kc-s"></div></div>
+            <div class="kpi kbl"><div class="kpi-l">Clics</div><div class="kpi-v bl" id="kv-c">—</div><div class="kpi-c n" id="kc-c"></div></div>
+            <div class="kpi kam"><div class="kpi-l">Palier</div><div class="kpi-v am" id="kv-t">—</div><div class="kpi-c n" id="kc-t"></div></div>
+          </div>
+          <div class="g2">
+            <div class="panel">
+              <div class="ph"><h3>📈 Ventes — 7 jours</h3><div style="font-size:.65rem;color:var(--fog);">Activité récente</div></div>
+              <div class="pb"><div class="bchart" id="barchart"></div></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h3>🎯 Progression</h3></div>
+              <div class="pb" style="display:flex;flex-direction:column;align-items:center;">
+                <svg class="ring-svg" width="105" height="105" viewBox="0 0 105 105">
+                  <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7A5F1A"/><stop offset="100%" stop-color="#F0D070"/></linearGradient></defs>
+                  <circle class="rtrack" cx="52.5" cy="52.5" r="44"/>
+                  <circle class="rfill"  cx="52.5" cy="52.5" r="44" id="rring" stroke-dasharray="276" stroke-dashoffset="276"/>
+                  <text x="52.5" y="48" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" font-family="Bebas Neue,sans-serif" fill="#D4AF50" id="rpct">—</text>
+                  <text x="52.5" y="63" text-anchor="middle" dominant-baseline="central" font-size="7.5" fill="rgba(245,238,210,.42)" id="rlbl">…</text>
+                </svg>
+                <div style="font-size:.7rem;color:var(--fog);margin-top:.55rem;text-align:center;" id="tnext"></div>
+                <div style="font-size:.63rem;color:rgba(245,238,210,.26);margin-top:.2rem;" id="tinfo"></div>
+              </div>
+            </div>
+          </div>
+          <div class="g22">
+            <div class="panel">
+              <div class="ph"><h3>⚡ Activité récente</h3></div>
+              <div class="pb"><div class="actlist" id="actfeed"></div></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h3>🔗 Mon lien affilié</h3></div>
+              <div class="pb">
+                <div class="lnkbox"><div class="lnkurl" id="ov-lnk"></div><button class="lnkcopy" onclick="cpLink('ov-lnk',this)">Copier</button></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;">
+                  <div style="background:rgba(184,151,58,.04);border:1px solid rgba(184,151,58,.09);border-radius:8px;padding:.8rem;text-align:center;"><div style="font-size:.57rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:.22rem;">Cookie</div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--ag);">90 JOURS</div></div>
+                  <div style="background:rgba(14,197,116,.04);border:1px solid rgba(14,197,116,.09);border-radius:8px;padding:.8rem;text-align:center;"><div style="font-size:.57rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:.22rem;">Paiement</div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--eme);">48H</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VENTES -->
+        <div class="view" id="view-vt">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.2rem;">
+            <div><div style="font-size:.98rem;font-weight:800;">Mes ventes</div><div style="font-size:.72rem;color:var(--fog);" id="vt-lbl">0 vente(s)</div></div>
+            <button class="btn-cta" style="padding:.5rem 1.1rem;font-size:.72rem;" onclick="simSale()">+ Simuler une vente</button>
+          </div>
+          <div class="panel">
+            <div class="ph"><h3>Historique complet</h3><div style="font-size:.68rem;color:var(--fog);" id="vt-total">Total : 0 FR</div></div>
+            <div class="pb0">
+              <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                <table class="htable">
+                  <thead><tr><th>#</th><th>Date</th><th>Formation</th><th>Commission</th><th>Statut</th></tr></thead>
+                  <tbody id="vt-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLASSEMENT -->
+        <div class="view" id="view-lb">
+          <div style="margin-bottom:1.2rem;">
+            <div style="font-size:.98rem;font-weight:800;">Classement des affiliés</div>
+            <div style="font-size:.72rem;color:var(--fog);margin-top:.2rem;">Classé par nombre de ventes</div>
+          </div>
+          <div class="panel">
+            <div class="ph"><h3>🏆 Leaderboard</h3><div style="display:flex;align-items:center;gap:.32rem;font-size:.65rem;color:var(--eme);"><span class="ldot"></span>En direct</div></div>
+            <div class="pb0"><div class="lbwrap"><table class="lbt"><thead><tr><th>#</th><th>Affilié</th><th>Pays</th><th class="r">Ventes</th><th class="r">Gains</th><th class="r">Palier</th></tr></thead><tbody id="lb-body"></tbody></table></div></div>
+          </div>
+        </div>
+
+        <!-- MON LIEN -->
+        <div class="view" id="view-lnk">
+          <div style="font-size:.98rem;font-weight:800;margin-bottom:1.2rem;">Mon lien affilié</div>
+          <div class="panel" style="margin-bottom:1.1rem;">
+            <div class="ph"><h3>🔗 Lien de tracking unique</h3></div>
+            <div class="pb">
+              <div class="lnkbox"><div class="lnkurl" id="lp-lnk"></div><button class="lnkcopy" onclick="cpLink('lp-lnk',this)">📋 Copier</button></div>
+              <div class="ls3">
+                <div class="lsc"><div class="lsc-l">Cookie</div><div class="lsc-v" style="color:var(--ag);">90J</div></div>
+                <div class="lsc" style="background:rgba(14,197,116,.04);border-color:rgba(14,197,116,.09);"><div class="lsc-l">Paiement</div><div class="lsc-v" style="color:var(--eme);">48H</div></div>
+                <div class="lsc" style="background:rgba(61,148,245,.04);border-color:rgba(61,148,245,.09);"><div class="lsc-l">Clics</div><div class="lsc-v" style="color:var(--sap);" id="lp-clics">0</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><h3>🎨 Kit marketing</h3><div style="font-size:.68rem;color:var(--fog);">Ressources prêtes à l'emploi</div></div>
+            <div class="pb">
+              <div class="kit3">
+                <div class="kitem"><div class="kic">🖼️</div><div class="knm">Visuels</div><div class="ksb">20 images HD</div></div>
+                <div class="kitem"><div class="kic">📝</div><div class="knm">Scripts</div><div class="ksb">10 templates</div></div>
+                <div class="kitem"><div class="kic">🎬</div><div class="knm">Vidéos</div><div class="ksb">5 promos</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div class="view" id="view-prof">
+          <div style="font-size:.98rem;font-weight:800;margin-bottom:1.2rem;">Mon profil</div>
+          <div class="pgrid">
+            <div class="panel">
+              <div class="ph"><h3>Informations personnelles</h3></div>
+              <div class="pb">
+                <div class="pav-big" id="pav"></div>
+                <div class="pnm" id="pnm"></div>
+                <div class="pem" id="pem"></div>
+                <div class="irow"><span class="il">WhatsApp</span><span class="iv" id="p-ph"></span></div>
+                <div class="irow"><span class="il">Pays</span><span class="iv" id="p-co"></span></div>
+                <div class="irow"><span class="il">Canal</span><span class="iv" id="p-cn"></span></div>
+                <div class="irow"><span class="il">Membre depuis</span><span class="iv" id="p-si"></span></div>
+                <div class="irow"><span class="il">Palier actuel</span><span class="iv" id="p-ti"></span></div>
+              </div>
+            </div>
+            <div>
+              <div class="panel" style="margin-bottom:1.1rem;">
+                <div class="ph"><h3>Statistiques</h3></div>
+                <div class="pb">
+                  <div class="irow"><span class="il">Ventes totales</span><span class="iv" id="p-sa"></span></div>
+                  <div class="irow"><span class="il">Gains totaux</span><span class="iv" style="color:var(--ag);" id="p-ga"></span></div>
+                  <div class="irow"><span class="il">Clics totaux</span><span class="iv" id="p-cl"></span></div>
+                  <div class="irow"><span class="il">Taux conversion</span><span class="iv" id="p-cv"></span></div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="ph"><h3>Paiements</h3></div>
+                <div class="pb">
+                  <div class="irow"><span class="il">Méthode</span><span class="iv">Mobile Money</span></div>
+                  <div class="irow"><span class="il">Prochain paiement</span><span class="iv" style="color:var(--eme);">Vendredi</span></div>
+                  <div class="irow"><span class="il">Solde disponible</span><span class="iv" style="color:var(--ag);" id="p-bl"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /dc -->
+    </div><!-- /dash-main -->
+
+    <!-- BOTTOM NAV mobile -->
+    <div class="bnav">
+      <div class="bnav-in">
+        <div class="bi on" id="bn-ov"   onclick="sv('ov')"><div class="bi-ic">📊</div><div class="bi-l">Accueil</div></div>
+        <div class="bi"    id="bn-vt"   onclick="sv('vt')"><div class="bi-ic">💰</div><div class="bi-l">Ventes</div></div>
+        <div class="bi"    id="bn-lb"   onclick="sv('lb')"><div class="bi-ic">🏆</div><div class="bi-l">Classement</div></div>
+        <div class="bi"    id="bn-lnk"  onclick="sv('lnk')"><div class="bi-ic">🔗</div><div class="bi-l">Lien</div></div>
+        <div class="bi"    id="bn-prof" onclick="sv('prof')"><div class="bi-ic">👤</div><div class="bi-l">Profil</div></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /dash -->
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="overlay" onclick="bgClose(event)">
+  <div class="modal" id="modal">
+    <div class="modal-pill"></div>
+    <button class="modal-x" onclick="closeM()">✕</button>
+    <div class="modal-top">
+      <div class="modal-ttl" id="mttl">Créer mon compte</div>
+      <div class="modal-sub" id="msub">Gratuit · Accès immédiat</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" id="tab-reg"   onclick="switchT('reg')">S'inscrire</div>
+      <div class="tab"    id="tab-login" onclick="switchT('login')">Se connecter</div>
+    </div>
+    <div class="modal-body">
+      <!-- REGISTER -->
+      <div id="form-reg">
+        <div class="fg-2">
+          <div class="fg"><label>Prénom</label><input id="r-pn" type="text" placeholder="Kofi"></div>
+          <div class="fg"><label>Nom</label><input id="r-nm" type="text" placeholder="Diabaté"></div>
+        </div>
+        <div class="fg"><label>Email</label><input id="r-em" type="email" placeholder="votre@email.com"></div>
+        <div class="fg"><label>Mot de passe</label><input id="r-pw" type="password" placeholder="••••••••"></div>
+        <div class="fg"><label>WhatsApp</label><input id="r-ph" type="tel" placeholder="+225 07 00 00 00"></div>
+        <div class="fg-2">
+          <div class="fg"><label>Pays</label>
+            <select id="r-py">
+              <option value="">Choisir</option>
+              <option>Côte d'Ivoire</option><option>Sénégal</option><option>Mali</option>
+              <option>Burkina Faso</option><option>Guinée</option><option>Togo</option>
+              <option>Bénin</option><option>Niger</option><option>Cameroun</option>
+              <option>Congo</option><option>Gabon</option><option>Autre</option>
+            </select>
+          </div>
+          <div class="fg"><label>Canal</label>
+            <select id="r-cn">
+              <option value="">Choisir</option>
+              <option>Instagram / TikTok</option><option>Facebook</option>
+              <option>YouTube</option><option>WhatsApp</option>
+              <option>Blog / Site web</option><option>Email</option><option>Je débute</option>
+            </select>
+          </div>
+        </div>
+        <div class="ferr" id="r-err"></div>
+        <button class="form-btn" id="rbtn" onclick="doReg()">🚀 Créer mon compte — Gratuit</button>
+        <div class="ftrust">
+          <span>🔒 Sécurisé</span><span>✓ Sans carte bancaire</span><span>✓ Résiliation libre</span>
+        </div>
+      </div>
+      <!-- LOGIN -->
+      <div id="form-login" style="display:none;">
+        <div class="fg"><label>Email</label><input id="l-em" type="email" placeholder="votre@email.com"></div>
+        <div class="fg"><label>Mot de passe</label><input id="l-pw" type="password" placeholder="••••••••"></div>
+        <div class="ferr" id="l-err"></div>
+        <button class="form-btn" id="lbtn" onclick="doLogin()">Connexion →</button>
+        <p style="text-align:center;margin-top:.9rem;font-size:.7rem;color:var(--fog);">Pas encore affilié ? <span style="color:var(--ag);cursor:pointer;" onclick="switchT('reg')">Créer un compte</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════
+//  STORE — localStorage avec données de démo pré-chargées
+// ══════════════════════════════════════════════════════
+const KEY = 'aibp_v4';
+
+function defaultStore() {
+  return {
+    users: [
+      { id:'demo1', pn:'Kofi',     nm:'Diabaté', em:'kofi@demo.com',    pw:'1234', ph:'+225 07 00 00 01', py:"Côte d'Ivoire", cn:'Instagram / TikTok',    si:'2025-01-10', sales:20, clicks:3241, act:[] },
+      { id:'demo2', pn:'Aminata',  nm:'Mbaye',   em:'aminata@demo.com', pw:'1234', ph:'+221 77 00 00 02', py:'Sénégal',       cn:'Facebook',              si:'2025-01-15', sales:11, clicks:1820, act:[] },
+      { id:'demo3', pn:'Youssouf', nm:'Traoré',  em:'youssouf@demo.com',pw:'1234', ph:'+223 79 00 00 03', py:'Mali',          cn:'YouTube',               si:'2025-02-01', sales:9,  clicks:1430, act:[] },
+      { id:'demo4', pn:'Fatou',    nm:'Ndiaye',  em:'fatou@demo.com',   pw:'1234', ph:'+228 90 00 00 04', py:'Togo',          cn:'WhatsApp',              si:'2025-02-10', sales:6,  clicks:980,  act:[] },
+      { id:'demo5', pn:'Ibrahim',  nm:'Bah',     em:'ibrahim@demo.com', pw:'1234', ph:'+224 62 00 00 05', py:'Guinée',        cn:'Blog / Site web',        si:'2025-02-20', sales:3,  clicks:520,  act:[] },
+    ],
+    cur: null
+  };
+}
+
+function loadS() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return defaultStore();
+    return JSON.parse(raw);
+  } catch { return defaultStore(); }
+}
+function saveS() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+}
+
+let S = loadS();
+const cu = () => S.users.find(u => u.id === S.cur) || null;
+
+// ── Couleurs avatars ──
+const AVC = ['#B8973A','#3D94F5','#0EC574','#F03858','#8A72F5','#F08030'];
+const avc  = id => AVC[Math.abs((id.charCodeAt(0)||0) % AVC.length)];
+const ini  = u  => ((u.pn||'?')[0] + (u.nm||'')[0]).toUpperCase();
+
+// ── Paliers ──
+function tier(s) {
+  if (s >= 15) return { n:'Elite',   r:.40, l:'Elite',   p:'40%', bc:'be', tp:'tpe' };
+  if (s >= 5)  return { n:'Pro',     r:.30, l:'Pro',     p:'30%', bc:'bp', tp:'tpp' };
+  return              { n:'Starter', r:.20, l:'Starter', p:'20%', bc:'bs', tp:'tps' };
+}
+const earnOf = u => (u.sales||0) * 45000 * tier(u.sales||0).r;
+
+// ══════════════════════════════════════════════════════
+//  CURSOR
+// ══════════════════════════════════════════════════════
+const $cu = document.getElementById('cur');
+const $cr = document.getElementById('cur-r');
+if ($cu && $cr && window.matchMedia('(pointer:fine)').matches) {
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    $cu.style.transform = `translate(${mx-4.5}px,${my-4.5}px)`;
+  });
+  (function ra() {
+    rx += (mx-rx)*.11; ry += (my-ry)*.11;
+    $cr.style.transform = `translate(${rx-14}px,${ry-14}px)`;
+    requestAnimationFrame(ra);
+  })();
+}
+
+// ══════════════════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════════════════
+const cnv = document.getElementById('canvas');
+const ctx = cnv.getContext('2d');
+let W, H;
+const rsz = () => { W = cnv.width = window.innerWidth; H = cnv.height = window.innerHeight; };
+rsz(); window.addEventListener('resize', rsz);
+const N = window.innerWidth < 720 ? 22 : 48;
+const pts = Array.from({length:N}, () => ({
+  x:Math.random()*1920, y:Math.random()*1080,
+  vx:(Math.random()-.5)*.2, vy:(Math.random()-.5)*.2,
+  r:Math.random()*.9+.3, a:Math.random()*.45+.18
+}));
+(function anim() {
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p => {
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(184,151,58,${p.a*.28})`; ctx.fill();
+  });
+  if (W > 720) {
+    pts.forEach((a,i) => pts.slice(i+1).forEach(b => {
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if (d < 95) {
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle = `rgba(184,151,58,${(1-d/95)*.055})`; ctx.lineWidth=.4; ctx.stroke();
+      }
+    }));
+  }
+  requestAnimationFrame(anim);
+})();
+
+// ══════════════════════════════════════════════════════
+//  SCROLL REVEAL
+// ══════════════════════════════════════════════════════
+const ro = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) e.target.classList.add('in');
+}), { threshold:.08 });
+document.querySelectorAll('.rev').forEach(el => ro.observe(el));
+
+const to = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) {
+    const f = e.target.querySelector('.tc-bar-f');
+    if (f) f.style.width = f.dataset.w + '%';
+  }
+}), { threshold:.3 });
+document.querySelectorAll('.tc').forEach(c => to.observe(c));
+
+// ══════════════════════════════════════════════════════
+//  MOBILE MENU
+// ══════════════════════════════════════════════════════
+function openMM() { document.getElementById('mmenu').classList.add('on'); document.body.style.overflow='hidden'; }
+function closeMM(){ document.getElementById('mmenu').classList.remove('on'); document.body.style.overflow=''; }
+function goSec(s) { closeMM(); document.querySelector(s)?.scrollIntoView({behavior:'smooth'}); }
+
+// ══════════════════════════════════════════════════════
+//  CALCULATEUR
+// ══════════════════════════════════════════════════════
+function doCalc() {
+  const s = +document.getElementById('cslider').value;
+  const t = tier(s);
+  document.getElementById('cv').textContent = s;
+  document.getElementById('cn').textContent = s + ' ventes';
+  document.getElementById('cr').textContent = (s*45000*t.r).toLocaleString('fr-FR') + ' FR';
+  document.getElementById('ct').textContent = 'Niveau ' + t.l + ' — ' + t.p;
+  document.getElementById('cslider').style.backgroundSize = ((s-1)/29)*100 + '% 100%';
+}
+document.getElementById('cslider').style.backgroundSize = ((5-1)/29)*100 + '% 100%';
+doCalc();
+
+// ══════════════════════════════════════════════════════
+//  MODAL AUTH
+// ══════════════════════════════════════════════════════
+function openM(t) {
+  document.getElementById('overlay').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  switchT(t);
+}
+function closeM() {
+  document.getElementById('overlay').classList.remove('on');
+  document.body.style.overflow = '';
+}
+function bgClose(e) { if (e.target===document.getElementById('overlay')) closeM(); }
+function switchT(t) {
+  document.getElementById('form-reg').style.display   = t==='reg'   ? 'block' : 'none';
+  document.getElementById('form-login').style.display = t==='login' ? 'block' : 'none';
+  document.getElementById('tab-reg').classList.toggle('on',   t==='reg');
+  document.getElementById('tab-login').classList.toggle('on', t==='login');
+  document.getElementById('mttl').textContent = t==='reg' ? 'Créer mon compte' : 'Connexion';
+  document.getElementById('msub').textContent = t==='reg' ? 'Gratuit · Accès immédiat' : 'Accédez à votre dashboard';
+}
+
+// ── Helpers formulaire ──
+const gv  = id => document.getElementById(id)?.value.trim() || '';
+const err = (id,msg) => { const el=document.getElementById(id); el.textContent=msg; el.classList.add('on'); };
+const cer = id => document.getElementById(id).classList.remove('on');
+
+// ══════════════════════════════════════════════════════
+//  INSCRIPTION
+// ══════════════════════════════════════════════════════
+function doReg() {
+  const pn=gv('r-pn'), nm=gv('r-nm'), em=gv('r-em'),
+        pw=gv('r-pw'), ph=gv('r-ph'), py=gv('r-py'), cn=gv('r-cn');
+  cer('r-err');
+  if (!pn||!nm||!em||!pw||!ph||!py||!cn) { err('r-err','Merci de remplir tous les champs.'); return; }
+  if (pw.length < 4)                       { err('r-err','Mot de passe trop court (4 caractères min).'); return; }
+  if (S.users.find(u => u.em===em))        { err('r-err','Cet email est déjà utilisé.'); return; }
+
+  const u = {
+    id:'u'+Date.now(), pn, nm, em, pw, ph, py, cn,
+    si: new Date().toISOString().split('T')[0],
+    sales:0, clicks:0, act:[]
+  };
+  S.users.push(u); S.cur = u.id; saveS();
+  closeM();
+  toast('🎉 Bienvenue ' + pn + ' !', 'Votre compte est prêt. Bonne chance !');
+  setTimeout(goDash, 500);
+}
+
+// ══════════════════════════════════════════════════════
+//  CONNEXION
+// ══════════════════════════════════════════════════════
+function doLogin() {
+  const em = gv('l-em'), pw = document.getElementById('l-pw').value;
+  cer('l-err');
+  const u = S.users.find(u => u.em===em && u.pw===pw);
+  if (!u) { err('l-err','Email ou mot de passe incorrect.'); return; }
+  S.cur = u.id; saveS();
+  closeM();
+  toast('👋 Bon retour ' + u.pn + ' !', 'Dashboard rechargé.');
+  setTimeout(goDash, 400);
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION PAGES
+// ══════════════════════════════════════════════════════
+function goLand() {
+  document.getElementById('pg-land').classList.add('on');
+  document.getElementById('pg-dash').classList.remove('on');
+  document.body.style.overflow = '';
+  window.scrollTo(0,0);
+}
+function goDash() {
+  document.getElementById('pg-land').classList.remove('on');
+  document.getElementById('pg-dash').classList.add('on');
+  renderDash();
+}
+function doLogout() {
+  S.cur = null; saveS(); goLand();
+}
+
+// ══════════════════════════════════════════════════════
+//  VIEWS NAVIGATION
+// ══════════════════════════════════════════════════════
+const VT = { ov:'Vue d\'ensemble', vt:'Mes ventes', lb:'Classement', lnk:'Mon lien affilié', prof:'Mon profil' };
+function sv(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('on'));
+  document.querySelectorAll('.si,.bi').forEach(el => el.classList.remove('on'));
+  document.getElementById('view-'+v).classList.add('on');
+  document.getElementById('nav-'+v)?.classList.add('on');
+  document.getElementById('bn-'+v)?.classList.add('on');
+  document.getElementById('dtop-t').textContent = VT[v];
+  if (v==='lb') renderLB();
+  if (window.innerWidth<=720) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDash() {
+  const u = cu(); if (!u) return;
+  const t = tier(u.sales||0);
+  const e = earnOf(u);
+
+  // Sidebar
+  const av = document.getElementById('sb-av');
+  av.textContent = ini(u); av.style.background = avc(u.id);
+  document.getElementById('sb-nm').textContent = u.pn + ' ' + u.nm;
+  const bdg = document.getElementById('sb-badge');
+  bdg.textContent = t.l; bdg.className = 'sb-badge ' + t.bc;
+
+  // Lien
+  const lnk = 'https://aibusinesspro.com/ref/' + u.id;
+  ['ov-lnk','lp-lnk'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.textContent = lnk;
+  });
+  const lpc = document.getElementById('lp-clics'); if (lpc) lpc.textContent = u.clicks||0;
+
+  // KPIs
+  document.getElementById('kv-g').textContent = e.toLocaleString('fr-FR') + ' FR';
+  document.getElementById('kv-s').textContent = u.sales||0;
+  document.getElementById('kv-c').textContent = u.clicks||0;
+  document.getElementById('kv-t').textContent = t.p;
+  document.getElementById('kc-t').textContent = t.l;
+
+  const gc = document.getElementById('kc-g');
+  gc.className = 'kpi-c ' + (e>0?'up':'n');
+  gc.textContent = e > 0 ? '↑ Commission ' + t.p : 'Commencez à vendre !';
+  const sc = document.getElementById('kc-s');
+  sc.className = 'kpi-c ' + (u.sales>0?'up':'n');
+  sc.textContent = u.sales > 0 ? t.l + ' actif ✓' : 'Aucune vente encore';
+  const conv = u.clicks > 0 ? ((u.sales/u.clicks)*100).toFixed(1)+'%' : 'N/A';
+  document.getElementById('kc-c').textContent = 'Conv. : ' + conv;
+
+  // Ring
+  const maxS = t.n==='Elite'?20 : t.n==='Pro'?15 : 5;
+  const prog  = Math.min((u.sales||0)/maxS, 1);
+  document.getElementById('rring').style.strokeDashoffset = 276 - prog*276;
+  document.getElementById('rpct').textContent = t.p;
+  document.getElementById('rlbl').textContent = t.l;
+  const left = maxS - (u.sales||0);
+  document.getElementById('tnext').textContent =
+    t.n==='Starter' ? (left>0 ? `Encore ${left} vente(s) pour Pro`  : 'Proche de Pro !') :
+    t.n==='Pro'     ? (left>0 ? `Encore ${left} vente(s) pour Elite`: 'Proche d\'Elite !') :
+    '🏆 Niveau maximum atteint !';
+  document.getElementById('tinfo').textContent = `${u.sales||0} / ${maxS} ventes ce mois`;
+
+  // Bar chart
+  renderBar(u.sales||0);
+
+  // Activité & historique
+  renderActivity(u);
+  renderHistory(u);
+
+  // Leaderboard si visible
+  if (document.getElementById('view-lb').classList.contains('on')) renderLB();
+
+  // Profil
+  document.getElementById('pav').textContent  = ini(u);
+  document.getElementById('pav').style.background = avc(u.id);
+  document.getElementById('pnm').textContent  = u.pn + ' ' + u.nm;
+  document.getElementById('pem').textContent  = u.em;
+  document.getElementById('p-ph').textContent = u.ph;
+  document.getElementById('p-co').textContent = u.py;
+  document.getElementById('p-cn').textContent = u.cn;
+  document.getElementById('p-si').textContent = new Date(u.si).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('p-ti').textContent = t.l + ' (' + t.p + ')';
+  document.getElementById('p-sa').textContent = (u.sales||0) + ' vente(s)';
+  document.getElementById('p-ga').textContent = e.toLocaleString('fr-FR') + ' FR';
+  document.getElementById('p-cl').textContent = u.clicks||0;
+  document.getElementById('p-cv').textContent = conv;
+  document.getElementById('p-bl').textContent = e.toLocaleString('fr-FR') + ' FR';
+
+  document.getElementById('vt-lbl').textContent   = (u.sales||0) + ' vente(s) réalisée(s)';
+  document.getElementById('vt-total').textContent  = 'Total : ' + e.toLocaleString('fr-FR') + ' FR';
+}
+
+// ── Bar chart ──
+function renderBar(total) {
+  const wrap = document.getElementById('barchart'); wrap.innerHTML = '';
+  const days = ['L','M','M','J','V','S','D'];
+  let arr = Array(7).fill(0), rem = total;
+  for (let i=0; i<6 && rem>0; i++) {
+    const v = Math.min(Math.floor(Math.random()*(rem+1)),rem); arr[i]=v; rem-=v;
+  }
+  arr[6]=rem;
+  const mx = Math.max(...arr,1);
+  days.forEach((d,i) => {
+    const col = document.createElement('div'); col.className='bc-c';
+    const bar = document.createElement('div'); bar.className='bc-b';
+    bar.style.height='0%'; bar.style.opacity = arr[i]>0?'.82':'.15';
+    setTimeout(()=>{ bar.style.height = Math.max((arr[i]/mx)*100, arr[i]>0?10:3)+'%'; },80+i*45);
+    const lbl = document.createElement('div'); lbl.className='bc-l'; lbl.textContent=d;
+    col.appendChild(bar); col.appendChild(lbl); wrap.appendChild(col);
+  });
+}
+
+// ── Activité ──
+function renderActivity(u) {
+  const f = document.getElementById('actfeed');
+  const acts = (u.act||[]).filter(a=>a.type==='sale').reverse().slice(0,5);
+  if (!acts.length) {
+    f.innerHTML = '<div class="empty"><div class="ei">📭</div><p>Aucune activité encore.<br>Partagez votre lien pour commencer !</p></div>';
+    return;
+  }
+  f.innerHTML = '';
+  acts.forEach(a => {
+    const d = document.createElement('div'); d.className='arow';
+    d.innerHTML = `<div class="aic s">💰</div>
+      <div class="atxt"><div class="att">Vente — IA &amp; Business</div><div class="atm">${a.time}</div></div>
+      <div class="aam">${a.amount}</div>`;
+    f.appendChild(d);
+  });
+}
+
+// ── Historique ventes ──
+function renderHistory(u) {
+  const tb = document.getElementById('vt-body');
+  const sales = (u.act||[]).filter(a=>a.type==='sale');
+  if (!sales.length) {
+    tb.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="ei">📭</div><p>Aucune vente encore. Partagez votre lien !</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML = '';
+  [...sales].reverse().forEach((s,i) => {
+    const tr = document.createElement('tr');
+    const paid = i > 0;
+    tr.innerHTML = `<td>${sales.length-i}</td><td>${s.time}</td><td>IA &amp; Business</td>
+      <td style="color:var(--ag);font-weight:700;">${s.amount}</td>
+      <td><span class="${paid?'spaid':'spend'}">${paid?'✓ Payé':'⏳ En attente'}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ── Leaderboard ──
+function renderLB() {
+  const sorted = [...S.users].sort((a,b)=>(b.sales||0)-(a.sales||0));
+  const tb = document.getElementById('lb-body'); tb.innerHTML='';
+  sorted.forEach((su,i) => {
+    const t=tier(su.sales||0), e=earnOf(su), isMe=su.id===S.cur;
+    const tr=document.createElement('tr'); if(isMe) tr.className='me';
+    const ico=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    const rk =i===0?'rg2':i===1?'rs':i===2?'rb':'';
+    tr.innerHTML=`<td><span class="rnk ${rk}">${ico}</span></td>
+      <td><div class="ucell"><div class="uav" style="background:${avc(su.id)};color:#000;">${ini(su)}</div>
+        <div><div class="unm">${su.pn} ${su.nm}${isMe?'<span class="me-me">Moi</span>':''}</div>
+        <div class="uloc">${su.py||''}</div></div></div></td>
+      <td style="font-size:.74rem;color:var(--fog);">${su.py||''}</td>
+      <td class="scell">${su.sales||0}</td>
+      <td class="ecell">${e.toLocaleString('fr-FR')} FR</td>
+      <td style="text-align:right;"><span class="tp ${t.tp}">${t.l}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  SIMULER UNE VENTE
+// ══════════════════════════════════════════════════════
+function simSale() {
+  const u = cu(); if (!u) return;
+  const t = tier(u.sales||0);
+  const comm = 45000 * t.r;
+  const was  = t.n;
+  u.sales  = (u.sales||0) + 1;
+  u.clicks = (u.clicks||0) + Math.floor(Math.random()*7+2);
+  const nt = tier(u.sales);
+  const now = new Date();
+  const ts  = now.toLocaleDateString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  if (!u.act) u.act = [];
+  u.act.push({ type:'sale', time:ts, amount:comm.toLocaleString('fr-FR')+' FR' });
+  saveS();
+  if (nt.n !== was) toast('🏆 Niveau '+ nt.l +' atteint !', 'Commission montée à '+ nt.p +' par vente !');
+  else              toast('💰 Nouvelle vente !', '+'+ comm.toLocaleString('fr-FR') +' FR crédités');
+  renderDash();
+  setTimeout(()=>toast('📊 Classement mis à jour','Votre position a changé !'),1200);
+}
+
+// ══════════════════════════════════════════════════════
+//  COPIER LE LIEN
+// ══════════════════════════════════════════════════════
+function cpLink(id, btn) {
+  const text = document.getElementById(id)?.textContent||'';
+  const orig = btn.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent='✓ Copié !'; btn.classList.add('done');
+      setTimeout(()=>{ btn.textContent=orig; btn.classList.remove('done'); },2000);
+      toast('🔗 Lien copié !','Partagez-le pour commencer à gagner !');
+    }).catch(()=>{ toast('Lien','Copiez manuellement depuis la barre URL'); });
+  } else {
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    btn.textContent='✓ Copié !'; btn.classList.add('done');
+    setTimeout(()=>{ btn.textContent=orig; btn.classList.remove('done'); },2000);
+    toast('🔗 Lien copié !','Partagez-le pour commencer à gagner !');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function toast(title, body) {
+  const w=document.getElementById('toasts');
+  const el=document.createElement('div'); el.className='toast';
+  el.innerHTML=`<div class="tt">${title}</div><div class="tb">${body}</div>`;
+  w.appendChild(el);
+  setTimeout(()=>el.classList.add('on'),40);
+  setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>el.remove(),420); },4500);
+}
+
+// ══════════════════════════════════════════════════════
+//  NOTIFS
+// ══════════════════════════════════════════════════════
+function markN() {
+  document.getElementById('ndot').style.display='none';
+  toast('🔔 Notifications','Vous êtes à jour.');
+}
+
+// ══════════════════════════════════════════════════════
+//  LIVE TOASTS (ambiance)
+// ══════════════════════════════════════════════════════
+const liveMsg=[
+  ['💰 Vente — Abidjan','Kofi D. +18 000 FR'],
+  ['💰 Vente — Dakar','Aminata M. +13 500 FR'],
+  ['👆 Activité réseau','12 nouveaux clics sur la plateforme'],
+  ['💰 Vente — Bamako','Youssouf T. +9 000 FR'],
+  ['🏆 Ibrahim B. a passé un palier','Commission montée à 30%'],
+];
+let lmi=0;
+setInterval(()=>{
+  const [t,b]=liveMsg[lmi++%liveMsg.length];
+  toast(t,b);
+  // Incrémente un user aléatoire (pas le courant) pour animer le LB
+  const others=S.users.filter(u=>u.id!==S.cur);
+  if (others.length) {
+    const ru=others[Math.floor(Math.random()*others.length)];
+    ru.clicks=(ru.clicks||0)+Math.floor(Math.random()*3+1);
+    // Légère croissance périodique des ventes des autres affiliés pour dynamiser le LB
+    if (Math.random()>.72) ru.sales=(ru.sales||0)+1;
+    saveS();
+    if (document.getElementById('view-lb')?.classList.contains('on')) renderLB();
+  }
+},10000);
+
+// ══════════════════════════════════════════════════════
+//  INIT — reprise de session
+// ══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', ()=>{
+  if (S.cur && cu()) goDash();
+});
+</script>
+</body>
+</html>
